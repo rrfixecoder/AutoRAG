@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AutoRAG.Core/AutoRAG.Core.csproj" />
+    <Project Path="src/AutoRAG.Web/AutoRAG.Web.csproj" />
+  </Folder>
+</Solution>
