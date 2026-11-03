@@ -23,3 +23,5 @@ A solução está dividida em 3 camadas principais:
 ## 🛠️ Como Abrir no Visual Studio
 
 Basta abrir o ficheiro [AutoRAG.sln](file:///c:/Users/rud2r/Documents/AutoRAG/AutoRAG.sln) diretamente no **Visual Studio 2022+**.
+
+Para instalar as dependências é fazer no terminal na pasta AutoRAG.Web: libman restore
