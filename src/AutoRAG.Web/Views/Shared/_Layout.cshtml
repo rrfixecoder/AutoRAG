@@ -11,23 +11,80 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">AutoRAG.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+        <nav class="navbar navbar-expand-md bg-black navbar-dark py-2 shadow-sm">
+            <div class="container-fluid px-3">
+
+                <!-- Logótipo AutoRAG -->
+                <a class="navbar-brand d-flex align-items-center text-white text-decoration-none m-0 me-3" asp-controller="Home" asp-action="Index">
+                    <img src="img/autorag_icon_transparent.png" class="img-fluid navbar-logo" alt="AutoRAG Logo"
+                        loading="lazy" />
+                    <span class="fw-bold ms-2 fs-5 text-white">AutoRAG</span>
+                </a>
+
+                <!-- Dropdown do Projeto -->
+                <div class="dropdown me-auto">
+                    <a href="#"
+                        class="d-flex align-items-center text-white text-decoration-none dropdown-toggle py-1 px-2 rounded border border-secondary border-opacity-50"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="text-truncate fs-6 fw-semibold">Projeto: exemplo1</span>
+                    </a>
+                    <ul class="dropdown-menu shadow">
+                        <li><a class="dropdown-item" href="#">Novo projeto...</a></li>
+                        <li><a class="dropdown-item" href="#">Definições do Projeto</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        <li><a class="dropdown-item text-danger" href="#">Sair do Projeto</a></li>
                     </ul>
                 </div>
+
+                <!-- Botão de Toggle para Mobile (Sidebar/Menu) -->
+                <button class="navbar-toggler border-0 order-last ms-2" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Notificações e Perfil -->
+                <div class="d-flex align-items-center ms-auto">
+                    <!-- Notificações -->
+                    <div class="dropdown me-3">
+                        <a class="text-white-50 dropdown-toggle position-relative fs-5" href="#"
+                            id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bell"></i>
+                            <span
+                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger fs-6 p-1">
+                                2
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="navbarDropdownMenuLink">
+                            <li>
+                                <h6 class="dropdown-header">Notificações</h6>
+                            </li>
+                            <li><a class="dropdown-item" href="#">Novo documento indexado</a></li>
+                            <li><a class="dropdown-item" href="#">Agente online</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Avatar / Perfil -->
+                    <div class="dropdown">
+                        <a class="dropdown-toggle d-flex align-items-center text-decoration-none" href="#"
+                            id="navbarDropdownMenuAvatar" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="img/avatar.jpg" class="rounded-circle border border-secondary avatar-img"
+                                alt="Avatar" loading="lazy" />
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="navbarDropdownMenuAvatar">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>O meu perfil</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Definições</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="#"><i
+                                        class="fas fa-sign-out-alt me-2"></i>Terminar Sessão</a></li>
+                        </ul>
+                    </div>
+                </div>
+
             </div>
         </nav>
     </header>
