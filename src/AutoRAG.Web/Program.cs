@@ -1,8 +1,22 @@
 var builder = WebApplication.CreateBuilder(args);
+// Quando não se consegue conectar à base de dados
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' não encontrada.");
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseMySQL(connectionString));
+
+
+
+
+
+
+
+
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-
+    
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

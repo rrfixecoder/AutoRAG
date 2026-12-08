@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoRAG.Web", "src\AutoRAG.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoRAG.Core", "src\AutoRAG.Core\AutoRAG.Core.csproj", "{737DE848-FC81-4DA5-A0A1-5AE41E3DD9AD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoRAG.Data", "src\AutoRAG.Data\AutoRAG.Data.csproj", "{E5C1488F-37CE-49ED-8043-02E564998BA6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +45,18 @@ Global
 		{737DE848-FC81-4DA5-A0A1-5AE41E3DD9AD}.Release|x64.Build.0 = Release|Any CPU
 		{737DE848-FC81-4DA5-A0A1-5AE41E3DD9AD}.Release|x86.ActiveCfg = Release|Any CPU
 		{737DE848-FC81-4DA5-A0A1-5AE41E3DD9AD}.Release|x86.Build.0 = Release|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Debug|x64.Build.0 = Debug|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Debug|x86.Build.0 = Debug|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Release|x64.ActiveCfg = Release|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Release|x64.Build.0 = Release|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Release|x86.ActiveCfg = Release|Any CPU
+		{E5C1488F-37CE-49ED-8043-02E564998BA6}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -50,5 +64,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{54ABF7E1-1727-4595-802C-449C451F1314} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{737DE848-FC81-4DA5-A0A1-5AE41E3DD9AD} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{E5C1488F-37CE-49ED-8043-02E564998BA6} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
