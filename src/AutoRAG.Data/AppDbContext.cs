@@ -10,6 +10,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     {
     }
 
+    public DbSet<Workspace> Workspaces => Set<Workspace>();
+    public DbSet<WorkspaceMember> WorkspaceMembers => Set<WorkspaceMember>();
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
     public DbSet<Document> Documents => Set<Document>();
@@ -28,6 +30,38 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<ApplicationUser>(e =>
         {
             e.Property(u => u.FullName).HasMaxLength(150).IsRequired();
+            e.Property(u => u.AvatarUrl).HasMaxLength(500);
+            e.Property(u => u.IsActive).HasDefaultValue(true).ValueGeneratedNever();
+        });
+
+        builder.Entity<Workspace>(e =>
+        {
+            e.Property(w => w.Name).HasMaxLength(150).IsRequired();
+            e.Property(w => w.Slug).HasMaxLength(100).IsRequired();
+            e.HasIndex(w => w.Slug).IsUnique();
+
+            // Impede apagar um utilizador no MySQL enquanto for Owner de algum Workspace
+            e.HasOne(w => w.Owner)
+                .WithMany(u => u.OwnedWorkspaces)
+                .HasForeignKey(w => w.OwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // N:N Users <-> Workspaces
+        builder.Entity<WorkspaceMember>(e =>
+        {
+            e.HasKey(wm => new { wm.UserId, wm.WorkspaceId });
+            e.Property(wm => wm.Role).HasConversion<string>().HasMaxLength(32);
+
+            e.HasOne(wm => wm.User)
+                .WithMany(u => u.WorkspaceMembers)
+                .HasForeignKey(wm => wm.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(wm => wm.Workspace)
+                .WithMany(w => w.Members)
+                .HasForeignKey(wm => wm.WorkspaceId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<Project>(e =>
@@ -38,6 +72,11 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             e.HasIndex(p => p.ChromaCollectionName).IsUnique();
             e.Property(p => p.SystemPromptContext).HasColumnType("text");
             e.Property(p => p.GlossaryJson).HasColumnType("json");
+
+            e.HasOne(p => p.Workspace)
+                .WithMany(w => w.Projects)
+                .HasForeignKey(p => p.WorkspaceId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         // N:N Users <-> Projects
@@ -59,9 +98,23 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<Document>(e =>
         {
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Documents_FileSizeBytes", "`FileSizeBytes` > 0");
+            });
+
             e.Property(d => d.FileName).HasMaxLength(255).IsRequired();
             e.Property(d => d.FileType).HasMaxLength(50).IsRequired();
             e.Property(d => d.StoragePath).HasMaxLength(500).IsRequired();
+            e.Property(d => d.FileHash).HasColumnType("char(64)").IsRequired();
+
+            // Impede duplicados dentro do mesmo Workspace, mas permite o mesmo ficheiro em Workspaces diferentes
+            e.HasIndex(d => new { d.WorkspaceId, d.FileHash }).IsUnique();
+
+            e.HasOne(d => d.Workspace)
+                .WithMany(w => w.Documents)
+                .HasForeignKey(d => d.WorkspaceId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             e.HasOne(d => d.UploadedByUser)
                 .WithMany(u => u.UploadedDocuments)
@@ -105,12 +158,24 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<AgentAction>(e =>
         {
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_AgentActions_TimeoutSeconds", "`TimeoutSeconds` BETWEEN 1 AND 60");
+                t.HasCheckConstraint(
+                    "CK_AgentActions_WebhookEndpoint",
+                    "`ActionType` <> 'Webhook' OR (`EndpointUrl` IS NOT NULL AND `EndpointUrl` <> '')");
+            });
+
             e.Property(a => a.ActionName).HasMaxLength(100).IsRequired();
             e.Property(a => a.Description).HasMaxLength(500).IsRequired();
             e.Property(a => a.ActionType).HasConversion<string>().HasMaxLength(32);
             e.Property(a => a.EndpointUrl).HasMaxLength(500);
             e.Property(a => a.HttpMethod).HasMaxLength(10);
             e.Property(a => a.ParametersSchemaJson).HasColumnType("json");
+            e.Property(a => a.RequiresConfirmation).HasDefaultValue(false);
+            e.Property(a => a.TimeoutSeconds).HasDefaultValue(10).ValueGeneratedNever();
+            e.Property(a => a.AuthHeadersEncrypted).HasColumnType("text");
+            e.Property(a => a.WebhookSecretEncrypted).HasMaxLength(512);
 
             // Impede duas ações com o mesmo nome dentro do mesmo projeto
             e.HasIndex(a => new { a.ProjectId, a.ActionName }).IsUnique();
@@ -142,6 +207,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             e.Property(s => s.Id).HasColumnType("char(36)");
             e.Property(s => s.VisitorOrigin).HasMaxLength(255);
 
+            // Ordenação rápida por mensagem mais recente (real vs. preview)
+            e.HasIndex(s => new { s.BotId, s.IsPreview, s.LastMessageAt })
+                .HasDatabaseName("IX_ChatSessions_BotId_IsPreview_LastMessageAt");
+
             e.HasOne(s => s.Bot)
                 .WithMany(b => b.ChatSessions)
                 .HasForeignKey(s => s.BotId)
@@ -155,11 +224,19 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<ChatMessage>(e =>
         {
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_ChatMessages_LatencyMs", "`LatencyMs` IS NULL OR `LatencyMs` >= 0");
+            });
+
             e.Property(m => m.SessionId).HasColumnType("char(36)");
             e.Property(m => m.Role).HasConversion<string>().HasMaxLength(32);
             e.Property(m => m.Content).HasColumnType("text").IsRequired();
             e.Property(m => m.SourcesJson).HasColumnType("json");
             e.Property(m => m.TriggeredActionJson).HasColumnType("json");
+
+            e.HasIndex(m => new { m.SessionId, m.CreatedAt })
+                .HasDatabaseName("IX_ChatMessages_SessionId_CreatedAt");
 
             e.HasOne(m => m.Session)
                 .WithMany(s => s.Messages)

@@ -34,6 +34,10 @@ public class AgentAction
     public string? EndpointUrl { get; set; }
     public string? HttpMethod { get; set; } = "POST";
     public string? ParametersSchemaJson { get; set; }
+    public bool RequiresConfirmation { get; set; } = false;
+    public int TimeoutSeconds { get; set; } = 10;
+    public string? AuthHeadersEncrypted { get; set; }
+    public string? WebhookSecretEncrypted { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     // Navegações

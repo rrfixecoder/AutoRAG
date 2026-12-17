@@ -16,6 +16,8 @@ public class Project
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     // Navegações
+    public int WorkspaceId { get; set; }
+    public Workspace Workspace { get; set; } = null!;
     public ICollection<ProjectMember> Members { get; set; } = new List<ProjectMember>();
     public ICollection<ProjectDocument> ProjectDocuments { get; set; } = new List<ProjectDocument>();
     public ICollection<Bot> Bots { get; set; } = new List<Bot>();

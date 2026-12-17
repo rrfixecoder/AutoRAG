@@ -15,6 +15,10 @@ public class Document
     public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
 
     // Navegações
+    public int WorkspaceId { get; set; }
+    public Workspace Workspace { get; set; } = null!;
+
+    public string FileHash { get; set; } = string.Empty; // SHA-256 hex (64 chars)
     public ICollection<ProjectDocument> ProjectDocuments { get; set; } = new List<ProjectDocument>();
 }
 

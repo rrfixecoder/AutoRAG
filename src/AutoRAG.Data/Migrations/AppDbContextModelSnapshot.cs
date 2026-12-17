@@ -35,6 +35,9 @@ namespace AutoRAG.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("varchar(32)");
 
+                    b.Property<string>("AuthHeadersEncrypted")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -57,12 +60,30 @@ namespace AutoRAG.Data.Migrations
                     b.Property<int>("ProjectId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("RequiresConfirmation")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("TimeoutSeconds")
+                        .HasColumnType("int")
+                        .HasDefaultValue(10);
+
+                    b.Property<string>("WebhookSecretEncrypted")
+                        .HasMaxLength(512)
+                        .HasColumnType("varchar(512)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProjectId", "ActionName")
                         .IsUnique();
 
-                    b.ToTable("AgentActions");
+                    b.ToTable("AgentActions", t =>
+                        {
+                            t.HasCheckConstraint("CK_AgentActions_TimeoutSeconds", "`TimeoutSeconds` BETWEEN 1 AND 60");
+
+                            t.HasCheckConstraint("CK_AgentActions_WebhookEndpoint", "`ActionType` <> 'Webhook' OR (`EndpointUrl` IS NOT NULL AND `EndpointUrl` <> '')");
+                        });
                 });
 
             modelBuilder.Entity("AutoRAG.Core.Entities.ApplicationUser", b =>
@@ -72,6 +93,10 @@ namespace AutoRAG.Data.Migrations
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -91,6 +116,10 @@ namespace AutoRAG.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(true);
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("tinyint(1)");
@@ -222,6 +251,9 @@ namespace AutoRAG.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("LatencyMs")
+                        .HasColumnType("int");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -238,9 +270,13 @@ namespace AutoRAG.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SessionId");
+                    b.HasIndex("SessionId", "CreatedAt")
+                        .HasDatabaseName("IX_ChatMessages_SessionId_CreatedAt");
 
-                    b.ToTable("ChatMessages");
+                    b.ToTable("ChatMessages", t =>
+                        {
+                            t.HasCheckConstraint("CK_ChatMessages_LatencyMs", "`LatencyMs` IS NULL OR `LatencyMs` >= 0");
+                        });
                 });
 
             modelBuilder.Entity("AutoRAG.Core.Entities.ChatSession", b =>
@@ -255,6 +291,9 @@ namespace AutoRAG.Data.Migrations
                     b.Property<bool>("IsPreview")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<DateTime>("LastMessageAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("datetime(6)");
 
@@ -267,9 +306,10 @@ namespace AutoRAG.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BotId");
-
                     b.HasIndex("StartedByUserId");
+
+                    b.HasIndex("BotId", "IsPreview", "LastMessageAt")
+                        .HasDatabaseName("IX_ChatSessions_BotId_IsPreview_LastMessageAt");
 
                     b.ToTable("ChatSessions");
                 });
@@ -279,6 +319,10 @@ namespace AutoRAG.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    b.Property<string>("FileHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
 
                     b.Property<string>("FileName")
                         .IsRequired()
@@ -304,11 +348,20 @@ namespace AutoRAG.Data.Migrations
                     b.Property<string>("UploadedByUserId")
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UploadedByUserId");
 
-                    b.ToTable("Documents");
+                    b.HasIndex("WorkspaceId", "FileHash")
+                        .IsUnique();
+
+                    b.ToTable("Documents", t =>
+                        {
+                            t.HasCheckConstraint("CK_Documents_FileSizeBytes", "`FileSizeBytes` > 0");
+                        });
                 });
 
             modelBuilder.Entity("AutoRAG.Core.Entities.Project", b =>
@@ -340,10 +393,15 @@ namespace AutoRAG.Data.Migrations
                     b.Property<string>("SystemPromptContext")
                         .HasColumnType("text");
 
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ChromaCollectionName")
                         .IsUnique();
+
+                    b.HasIndex("WorkspaceId");
 
                     b.ToTable("Projects");
                 });
@@ -398,6 +456,62 @@ namespace AutoRAG.Data.Migrations
                     b.HasIndex("ProjectId");
 
                     b.ToTable("ProjectMembers");
+                });
+
+            modelBuilder.Entity("AutoRAG.Core.Entities.Workspace", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Workspaces");
+                });
+
+            modelBuilder.Entity("AutoRAG.Core.Entities.WorkspaceMember", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
+                    b.HasKey("UserId", "WorkspaceId");
+
+                    b.HasIndex("WorkspaceId");
+
+                    b.ToTable("WorkspaceMembers");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -605,7 +719,26 @@ namespace AutoRAG.Data.Migrations
                         .HasForeignKey("UploadedByUserId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("AutoRAG.Core.Entities.Workspace", "Workspace")
+                        .WithMany("Documents")
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("UploadedByUser");
+
+                    b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("AutoRAG.Core.Entities.Project", b =>
+                {
+                    b.HasOne("AutoRAG.Core.Entities.Workspace", "Workspace")
+                        .WithMany("Projects")
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Workspace");
                 });
 
             modelBuilder.Entity("AutoRAG.Core.Entities.ProjectDocument", b =>
@@ -644,6 +777,36 @@ namespace AutoRAG.Data.Migrations
                     b.Navigation("Project");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AutoRAG.Core.Entities.Workspace", b =>
+                {
+                    b.HasOne("AutoRAG.Core.Entities.ApplicationUser", "Owner")
+                        .WithMany("OwnedWorkspaces")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("AutoRAG.Core.Entities.WorkspaceMember", b =>
+                {
+                    b.HasOne("AutoRAG.Core.Entities.ApplicationUser", "User")
+                        .WithMany("WorkspaceMembers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AutoRAG.Core.Entities.Workspace", "Workspace")
+                        .WithMany("Members")
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Workspace");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -704,11 +867,15 @@ namespace AutoRAG.Data.Migrations
 
             modelBuilder.Entity("AutoRAG.Core.Entities.ApplicationUser", b =>
                 {
+                    b.Navigation("OwnedWorkspaces");
+
                     b.Navigation("PreviewSessions");
 
                     b.Navigation("ProjectMembers");
 
                     b.Navigation("UploadedDocuments");
+
+                    b.Navigation("WorkspaceMembers");
                 });
 
             modelBuilder.Entity("AutoRAG.Core.Entities.Bot", b =>
@@ -737,6 +904,15 @@ namespace AutoRAG.Data.Migrations
                     b.Navigation("Members");
 
                     b.Navigation("ProjectDocuments");
+                });
+
+            modelBuilder.Entity("AutoRAG.Core.Entities.Workspace", b =>
+                {
+                    b.Navigation("Documents");
+
+                    b.Navigation("Members");
+
+                    b.Navigation("Projects");
                 });
 #pragma warning restore 612, 618
         }
