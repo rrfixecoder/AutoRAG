@@ -20,6 +20,12 @@
 
 ---
 
+## Pré-visualização do Dashboard
+
+![Dashboard AutoRAG](docs/images/dashboard.png)
+
+---
+
 ## Arquitetura da Solução (`AutoRAG.sln`)
 
 A solução está estruturada em **4 projetos** (backend/frontend em **`.NET 10.0`** + microsserviço de IA em **Python**):
@@ -42,6 +48,12 @@ A solução está estruturada em **4 projetos** (backend/frontend em **`.NET 10.
   - **11 tabelas de domínio:** `Workspaces`, `WorkspaceMembers`, `Projects`, `ProjectMembers`, `Documents`, `ProjectDocuments`, `Bots`, `AgentActions`, `BotActions`, `ChatSessions`, `ChatMessages`.
   - **7 tabelas ASP.NET Core Identity:** `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetRoleClaims`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`.
   - **1 tabela de controlo:** `__EFMigrationsHistory`.
+
+### Diagrama ER (Notação de Chen)
+
+Representa as **13 entidades** e **18 relações** da base de dados `bd_autorag`. Como num modelo ER conceptual, as **5 tabelas associativas N:N** (`WorkspaceMembers`, `ProjectMembers`, `ProjectDocuments`, `BotActions` e `AspNetUserRoles`) aparecem como ligações `N:M` diretas com os respetivos atributos, e a tabela técnica `__EFMigrationsHistory` é omitida.
+
+![Diagrama ER da base de dados bd_autorag](docs/images/diagrama-er.svg)
 
 ---
 
