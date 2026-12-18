@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/autorag-logo.png" alt="AutoRAG Logo" width="460" />
+</p>
+
 # AutoRAG — Plug-and-Play RAG & Agent Platform
 
 **AutoRAG** é uma plataforma *multi-tenant* de *Retrieval-Augmented Generation* (RAG) e Agentes Autónomos desenvolvida como Prova de Aptidão Profissional (PAP). Permite a utilizadores e equipas carregar documentos, configurar assistentes isolados por projeto e integrá-los em qualquer website através de uma única linha de `<script>` (`widget.js`), combinando pesquisa documental com execução de ações via **Webhooks** ou **Eventos JavaScript**.
