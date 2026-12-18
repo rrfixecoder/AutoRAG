@@ -18,7 +18,7 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  font-family: 'Source Code Pro', monospace;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -28,4 +28,35 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* AutoRAG Styles */
+.navbar-logo {
+  max-height: 2.4rem;
+  width: auto;
+}
+
+.avatar-img {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: cover;
+}
+
+.footer-logo {
+  height: 2rem;
+  width: auto;
+}
+
+/* Alinhamento ao centro dos botões de navegação da sidebar */
+#sidebarMenu .nav-link {
+  text-align: center;
+  justify-content: center;
+}
+
+.doc-name {
+  max-width: 220px;
+}
+
+.progress-custom {
+  height: 1.5rem;
 }
